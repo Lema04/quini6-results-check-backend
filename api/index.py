@@ -34,26 +34,35 @@ def endpoint_comparar(jugada: JugadaRequest):
 
 @app.get("/api/cron")
 def endpoint_actualizar_db():
-    resultados, fecha, nro_sorteo, categorias = ultimo_sorteo()
     try:
-        supabase.table("sorteos").upsert({
+        if not supabase:
+            return JSONResponse(content={"error": "Credenciales de Supabase faltantes"}, status_code=500)
+
+        resultados, fecha, nro_sorteo, categorias = ultimo_sorteo()
+        
+        if resultados is None:
+            return JSONResponse(content={"error": "Fallo al obtener la página de resultados (Posible bloqueo 403)"}, status_code=500)
+
+        res_sorteo = supabase.table("sorteos").upsert({
             "nro_sorteo": nro_sorteo,
             "fecha": fecha
         }).execute()
-
-    except Exception as e:
-        print(f"Error al insertar sorteo {nro_sorteo} día {fecha}: {e}")
-    
-    for resultado in resultados:
-        try:
+        
+        for resultado in resultados:
             supabase.table("resultados_modalidad").upsert({
                 "nro_sorteo": nro_sorteo,
                 "id_modalidad": categorias[resultado["titulo"]],
                 "numeros": resultado["numeros"]
             }).execute()
-        except Exception as e:
-            print(f"Error al insertar resultado sorteo {nro_sorteo} modalidad {resultado['titulo']}: {e}")
-    return JSONResponse(content={"message": "Base de datos actualizada"}, status_code=200)
+            
+        return JSONResponse(content={
+            "message": "Base de datos actualizada con éxito", 
+            "sorteo": nro_sorteo,
+            "fecha": fecha
+        }, status_code=200)
+
+    except Exception as e:
+        return JSONResponse(content={"error": f"Error interno del servidor: {str(e)}"}, status_code=500)
 
 
 if __name__ == "__main__":

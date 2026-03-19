@@ -103,7 +103,7 @@ def ultimo_sorteo():
 
     except requests.RequestException as e:
         print(f"Error fetching the webpage: {e}")
-        return {}
+        return None, None, None, None
     
     soup = bs4.BeautifulSoup(response.text, 'html.parser')
 

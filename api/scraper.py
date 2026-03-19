@@ -83,22 +83,11 @@ def ultimo_sorteo():
     }
     url = "https://www.quini-6-resultados.com.ar/"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
-        "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
-        "Accept-Encoding": "gzip, deflate, br",
-        "Connection": "keep-alive",
-        "Upgrade-Insecure-Requests": "1",
-        "Sec-Fetch-Dest": "document",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Site": "none",
-        "Sec-Fetch-User": "?1",
-        "Cache-Control": "max-age=0",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Referer": "https://www.google.com.ar/"
     }
-    session = requests.Session()
     try:
-        response = session.get(url, headers=headers, timeout=20)
+        response = requests.get(url, headers=headers, timeout=20)
         response.raise_for_status()
 
     except requests.RequestException as e:
@@ -108,6 +97,9 @@ def ultimo_sorteo():
     soup = bs4.BeautifulSoup(response.text, 'html.parser')
 
     parrafo_fecha = soup.find("p", class_="lead").getText()
+    if not parrafo_fecha:
+        print("Error: No se encontró el párrafo de la fecha en el HTML.")
+        return None, None, None, None
     regex_fecha = r"\d{2}/\d{2}/\d{4}"
     fecha = re.search(regex_fecha, parrafo_fecha).group()
     fecha_iso = datetime.strptime(fecha, "%d/%m/%Y").strftime("%Y-%m-%d")
@@ -116,6 +108,9 @@ def ultimo_sorteo():
     nro_sorteo = re.search(regex_nro_sorteo, parrafo_fecha).group(1)
 
     tabla = soup.find("table", class_="table text-center")
+    if not tabla:
+        print("Error: No se encontró la tabla de resultados.")
+        return None, None, None, None
     titulos = tabla.find_all("span", class_="sorteo")
     numeros = tabla.find_all("td", class_="nro")
 

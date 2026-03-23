@@ -135,3 +135,17 @@ def ultimo_sorteo():
     })
 
     return resultados, fecha_iso, nro_sorteo, categorias
+
+def mas_sorteados(supabase):
+    query = """
+        SELECT numero, COUNT(*) as cantidad
+        FROM resultados_modalidad
+        GROUP BY numero
+        ORDER BY cantidad DESC
+        LIMIT 6;
+        """
+    data = supabase.execute_sql(query)
+    if data.error:
+        print(f"Error executing SQL query: {data.error}")
+        return []
+    return data.data

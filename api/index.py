@@ -4,7 +4,7 @@ from starlette.responses import JSONResponse
 from pydantic import BaseModel
 
 # Importamos nuestros módulos locales
-from .scraper import obtener_ultimo_sorteo, comparar_jugada, ultimo_sorteo
+from .scraper import obtener_ultimo_sorteo, comparar_jugada, ultimo_sorteo, mas_sorteados
 from .database import supabase
 
 
@@ -63,6 +63,15 @@ def endpoint_actualizar_db():
 
     except Exception as e:
         return JSONResponse(content={"error": f"Error interno del servidor: {str(e)}"}, status_code=500)
+    
+@app.get("/api/stats")
+def endpoint_stats():
+    try:
+        if not supabase:
+            return JSONResponse(content={"error": "Credenciales de Supabase faltantes"}, status_code=500)
+        
+        data = mas_sorteados(supabase)
+        return JSONResponse(content=data, status_code=200)
 
 
 if __name__ == "__main__":

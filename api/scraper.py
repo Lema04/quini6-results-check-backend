@@ -144,7 +144,7 @@ def mas_sorteados(supabase):
         ORDER BY cantidad DESC
         LIMIT 6;
         """
-    data = supabase.execute_sql(query)
+    data = supabase.table("resultados_modalidad").select("numero, COUNT(*) as cantidad").group("numero").order("cantidad", desc=True).limit(6).execute()
     if data.error:
         print(f"Error executing SQL query: {data.error}")
         return []

@@ -72,6 +72,8 @@ def endpoint_stats():
         
         data = mas_sorteados(supabase)
         return JSONResponse(content=data, status_code=200)
+    except Exception as e:
+        return JSONResponse(content={"error": f"Error interno del servidor: {str(e)}"}, status_code=500)
 
 
 if __name__ == "__main__":

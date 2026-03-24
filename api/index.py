@@ -63,13 +63,19 @@ def endpoint_actualizar_db():
         return JSONResponse(content={"error": f"Error interno del servidor: {str(e)}"}, status_code=500)
     
 @app.get("/api/estadisticas/frecuentes")
-def obtener_numeros_frecuentes(modalidad_id: int = None):
+def obtener_numeros_frecuentes(
+    modalidad_id: int = None, 
+    columna: str = "apariciones", 
+    sentido: str = "desc"
+):
     try:
-        # Llamamos a la función SQL (Remote Procedure Call)
-        # Pasamos el parámetro que definimos en SQL
         response = supabase.rpc(
             'numeros_mas_frecuentes', 
-            {'filtro_modalidad': modalidad_id}
+            {
+                'filtro_modalidad': modalidad_id,
+                'orden_columna': columna,
+                'orden_sentido': sentido
+            }
         ).execute()
         
         return JSONResponse(content=response.data, status_code=200)

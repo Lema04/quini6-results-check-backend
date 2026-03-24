@@ -3,17 +3,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 from pydantic import BaseModel
 
-# Importamos nuestros módulos locales
-from .scraper import obtener_ultimo_sorteo, comparar_jugada, ultimo_sorteo, mas_sorteados
+from .scraper import obtener_ultimo_sorteo, comparar_jugada, ultimo_sorteo
 from .database import supabase
 
 
 app = FastAPI()
 
-# Configuración CORS indispensable para que el frontend pueda hablarle
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # En producción, cambia "*" por "https://tu-frontend.vercel.app"
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -64,17 +62,37 @@ def endpoint_actualizar_db():
     except Exception as e:
         return JSONResponse(content={"error": f"Error interno del servidor: {str(e)}"}, status_code=500)
     
-@app.get("/api/stats")
-def endpoint_stats():
+@app.get("/api/estadisticas/frecuentes")
+def obtener_numeros_frecuentes(modalidad_id: int = None):
     try:
-        if not supabase:
-            return JSONResponse(content={"error": "Credenciales de Supabase faltantes"}, status_code=500)
+        # Llamamos a la función SQL (Remote Procedure Call)
+        # Pasamos el parámetro que definimos en SQL
+        response = supabase.rpc(
+            'numeros_mas_frecuentes', 
+            {'filtro_modalidad': modalidad_id}
+        ).execute()
         
-        data = mas_sorteados(supabase)
-        return JSONResponse(content=data, status_code=200)
+        return JSONResponse(content=response.data, status_code=200)
     except Exception as e:
-        return JSONResponse(content={"error": f"Error interno del servidor: {str(e)}"}, status_code=500)
-
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+    
+@app.post("/api/estadisticas/historico")
+def verificar_historico(jugada: JugadaRequest):
+    try:
+        jugada_int = [int(n) for n in jugada.jugada]
+        
+        response = supabase.rpc(
+            'verificar_jugada_historica', 
+            {'mi_jugada': jugada_int}
+        ).execute()
+        
+        return JSONResponse(content={
+            "total_premios_historicos": len(response.data),
+            "detalle": response.data
+        }, status_code=200)
+        
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
 
 if __name__ == "__main__":
     import uvicorn

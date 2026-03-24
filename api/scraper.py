@@ -31,7 +31,7 @@ def obtener_ultimo_sorteo():
 
     for i in range(len(titulos)):
         titulo = titulos[i].getText().capitalize()
-        numeros_sorteados = numeros[i].getText().split(" - ")
+        numeros_sorteados = [int(n) for n in numeros[i].getText().split(" - ")]
         if titulo != "Siempre sale":
             pozo_extra += numeros_sorteados
         if i == (len(titulos) - 1):
@@ -116,7 +116,7 @@ def ultimo_sorteo():
 
     for i in range(len(titulos)):
         titulo = titulos[i].getText().capitalize()
-        numeros_sorteados = numeros[i].getText().split(" - ")
+        numeros_sorteados = [int(n) for n in numeros[i].getText().split(" - ")]
         if titulo != "Siempre sale":
             pozo_extra += numeros_sorteados
         if i == (len(titulos) - 1):
@@ -135,17 +135,3 @@ def ultimo_sorteo():
     })
 
     return resultados, fecha_iso, nro_sorteo, categorias
-
-def mas_sorteados(supabase):
-    query = """
-        SELECT numero, COUNT(*) as cantidad
-        FROM resultados_modalidad
-        GROUP BY numero
-        ORDER BY cantidad DESC
-        LIMIT 6;
-        """
-    data = supabase.table("resultados_modalidad").select("numero, COUNT(*) as cantidad").group("numero").order("cantidad", desc=True).limit(6).execute()
-    if data.error:
-        print(f"Error executing SQL query: {data.error}")
-        return []
-    return data.data

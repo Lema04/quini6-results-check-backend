@@ -31,7 +31,7 @@ def obtener_ultimo_sorteo():
 
     for i in range(len(titulos)):
         titulo = titulos[i].getText().capitalize()
-        numeros_sorteados = numeros[i].getText().split(" - ")
+        numeros_sorteados = [int(n) for n in numeros[i].getText().split(" - ")]
         if titulo != "Siempre sale":
             pozo_extra += numeros_sorteados
         if i == (len(titulos) - 1):
@@ -116,7 +116,7 @@ def ultimo_sorteo():
 
     for i in range(len(titulos)):
         titulo = titulos[i].getText().capitalize()
-        numeros_sorteados = numeros[i].getText().split(" - ")
+        numeros_sorteados = [int(n) for n in numeros[i].getText().split(" - ")]
         if titulo != "Siempre sale":
             pozo_extra += numeros_sorteados
         if i == (len(titulos) - 1):

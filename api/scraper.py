@@ -59,15 +59,17 @@ def comparar_jugada(jugada_usuario):
     quini = []
     data = obtener_ultimo_sorteo()
     resultados = data.get("resultados", [])
+    jugada_limpia = [str(n).zfill(2) for n in jugada_usuario]
     
     for resultado in resultados:
-        aciertos = set(jugada_usuario).intersection(set(resultado['numeros']))
+        numeros_sorteo_str = [str(n).zfill(2) for n in resultado['numeros']]
+        aciertos = set(jugada_limpia).intersection(set(numeros_sorteo_str))
         quini.append({
             "titulo": resultado["titulo"],
             "aciertos": list(aciertos),
             "cantidad_aciertos": len(aciertos),
-            "jugada": jugada_usuario,
-            "numeros_sorteados": resultado["numeros"],
+            "jugada": jugada_limpia,
+            "numeros_sorteados": numeros_sorteo_str,
         })
     return quini
 
